@@ -1,101 +1,65 @@
-# Wort-Versteck - Lückentext Generator
+# Wort-Versteck – Lückentexte für den Beamer
 
-Eine minimalistische, statische Website zum Erstellen interaktiver Lückentexte für den Bildungsbereich.
+Eine statische Website, mit der Lehrkräfte in Sekunden Lückentexte erstellen und im Unterricht Wort für Wort aufdecken.
 
-## 🎯 Features
+## Features
 
-- **3-Schritt-Prozess**: Text eingeben → Wörter auswählen → Lückentext verwenden
-- **Mehrere Texte**: Verwalten Sie verschiedene Textabschnitte in Tabs
-- **Anpassbares Design**: 3 Farbthemen (Hell, Dunkel, Dunkelblau)
-- **Schriftarten**: Inklusive dyslexie-freundlicher Schriften
-- **Beamer-optimiert**: Große, gut lesbare Darstellung für Klassenzimmer
-- **Lokale Speicherung**: Ihre Texte bleiben im Browser gespeichert
-- **Animationen**: Sanfte Übergänge beim Aufdecken der Wörter
+- **3 Schritte**: Text anlegen → Lücken wählen → Präsentieren
+- **KI-Assistent**: Prompt-Generator (Thema, Fach, Zielgruppe, Sprache, Länge, Lückenanzahl und -art). Prompt kopieren oder direkt in ChatGPT/Claude öffnen, die JSON-Antwort einfügen – fertig.
+- **Schnell-Markierung**: Wörter in `[eckigen Klammern]` werden automatisch zu Lücken – auch beim normalen Einfügen von Text.
+- **Mehrere Texte** als Tabs, umbenennbar, in der Präsentation mit ← / → durchblätterbar
+- **Präsentation**
+  - Schriftgröße passt sich automatisch dem Bildschirm an (oder fest einstellbar)
+  - Wortspeicher seitlich (bei Hochformat unten), scrollbar – nimmt nie den Text-Platz weg
+  - Wortspeicher **ein-/ausblendbar** und **gemischt / A–Z / Textreihenfolge**
+  - Lücken wahlweise **so lang wie das Wort** oder **alle gleich lang** (verrät nichts)
+  - 5 Farbschemata: Papier, Dunkel, Nacht, Tafel, Kontrast
+  - Schriften: Atkinson Hyperlegible, Andika (Leseanfänger), Source Serif, OpenDyslexic, JetBrains Mono
+  - Vollbild, Fortschrittsanzeige, „Nächste Lücke“, „Alle aufdecken“, „Zurücksetzen“
+- **JSON-Export** aller Texte inkl. Lücken (zum Teilen oder Wiederverwenden)
+- **Lokale Speicherung** im Browser, ältere Daten werden automatisch übernommen
 
-## 🚀 Verwendung
+## JSON-Format
 
-1. **Text eingeben**: Fügen Sie Ihren Text in das Eingabefeld ein
-2. **Wörter auswählen**: Klicken Sie auf die Wörter, die versteckt werden sollen
-3. **Lückentext verwenden**: Lassen Sie Schüler auf die Lücken klicken, um Wörter aufzudecken
-
-## ⚙️ Einstellungen
-
-- **Themes**: Hell, Dunkel oder Dunkelblau
-- **Schriftarten**: 
-  - Inter (Standard Sans-Serif)
-  - Crimson Text (Serif)
-  - OpenDyslexic (Dyslexie-freundlich)
-  - JetBrains Mono (Monospace)
-- **Textgröße**: Anpassbar von 14px bis 28px
-
-## 🎮 Tastaturkürzel
-
-- `Strg/Cmd + 1`: Zu Schritt 1 (Texteingabe)
-- `Strg/Cmd + 2`: Zu Schritt 2 (Wortauswahl)
-- `Strg/Cmd + 3`: Zu Schritt 3 (Lückentext)
-- `Strg/Cmd + N`: Neuen Textabschnitt erstellen
-- `ESC`: Einen Schritt zurück
-
-## 🏫 Für Lehrkräfte
-
-Diese Website ist speziell für den Einsatz im Klassenzimmer konzipiert:
-
-- **Keine Installation nötig**: Läuft direkt im Browser
-- **Offline verfügbar**: Nach dem ersten Laden auch ohne Internet nutzbar
-- **Projektorfreundlich**: Optimiert für große Bildschirme
-- **Einfache Bedienung**: Intuitive 3-Schritt-Navigation
-- **Flexible Texte**: Beliebig viele und lange Texte unterstützt
-
-## 🛠️ Technische Details
-
-- **Statische Website**: Reine HTML, CSS, JavaScript
-- **GitHub Pages kompatibel**: Direkt deploybar
-- **Responsive Design**: Optimiert für Desktop/Beamer
-- **LocalStorage**: Daten bleiben lokal gespeichert
-- **Barrierefreiheit**: Gute Kontraste und Schriftoptionen
-
-## 📦 Installation & Deployment
-
-### Lokale Entwicklung
-```bash
-git clone https://github.com/HansTydecks/word-reveal.git
-cd word-reveal
-# Öffnen Sie index.html in Ihrem Browser
+```json
+{
+  "texte": [
+    { "titel": "Photosynthese", "text": "Pflanzen nutzen [Sonnenlicht], um …" }
+  ]
+}
 ```
 
-### GitHub Pages Deployment
-1. Repository zu GitHub pushen
-2. In Repository Settings → Pages
-3. Source: "Deploy from a branch"
-4. Branch: "main" auswählen
-5. Fertig! Website ist unter `https://hanstydecks.github.io/word-reveal/` verfügbar
+Ebenfalls erkannt: englische Schlüssel (`texts`, `title`), ein einzelnes Objekt, eine Liste von Lückenwörtern (`"luecken": [...]`) statt Klammern, Markdown-Codeblöcke um das JSON und reiner Text mit `[Klammern]`.
 
-## 🎨 Anpassungen
+## Tastatur in der Präsentation
 
-Das Design kann einfach in der `styles.css` angepasst werden:
-- Farben über CSS-Variablen
-- Schriftgrößen und -arten
-- Animationsgeschwindigkeiten
-- Abstände und Layouts
+| Taste | Aktion |
+|---|---|
+| Leertaste / Enter / Bild ↓ / ↓ | nächste Lücke aufdecken |
+| Rücktaste / Bild ↑ / ↑ | zuletzt aufgedeckte Lücke wieder verstecken |
+| ← / → | vorheriger / nächster Text |
+| A | alle aufdecken |
+| R | alle wieder verstecken |
+| W | Wortspeicher ein/aus |
+| F | Vollbild |
+| Esc | zurück zum Bearbeiten |
 
-## 🤝 Beitrag leisten
+Bild ↑ / Bild ↓ sind die Tasten, die die meisten Presenter-Fernbedienungen senden.
 
-Verbesserungen und Fehlerkorrekturen sind willkommen! Bitte:
-1. Fork des Repositories
-2. Feature-Branch erstellen
-3. Änderungen committen
-4. Pull Request stellen
+## Technik
 
-## 📄 Lizenz
+- Reines HTML, CSS und JavaScript – kein Build-Schritt
+- Deployment über GitHub Pages (`.github/workflows/deploy.yml`)
+- Daten bleiben im `localStorage` des Browsers
 
-MIT Lizenz - siehe [LICENSE](LICENSE) Datei für Details.
+### Lokal starten
 
-## 🔧 Browser-Unterstützung
+```bash
+git clone https://github.com/HansTydecks/word-reveal.git
+```
 
-- Chrome/Edge 90+
-- Firefox 88+
-- Safari 14+
+Dann `index.html` im Browser öffnen.
 
 ---
 
-**Entwickelt für Bildungseinrichtungen - Einfach, robust, effektiv.**
+Entwickelt für Lernende und Lehrende.

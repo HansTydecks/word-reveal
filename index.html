@@ -3,163 +3,343 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wort-Versteck - Lückentext Generator</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>Wort-Versteck – Lückentexte für den Beamer</title>
+    <meta name="description" content="Lückentexte in Sekunden erstellen und am Beamer Wort für Wort aufdecken – selbst geschrieben oder per KI-Prompt.">
     <link rel="icon" href="favicon.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Crimson+Text:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
-    <!-- OpenDyslexic aus CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- Minimaler Header -->
-    <header class="header">
-        <h1>Wort-Versteck</h1>
-        <!-- Versteckte Einstellungen für JavaScript-Synchronisation -->
-        <div style="display: none;">
-            <select id="theme-select">
-                <option value="light">Hell</option>
-                <option value="dark">Dunkel</option>
-                <option value="blue">Dunkelblau</option>
-            </select>
-            <select id="font-select">
-                <option value="inter">Inter (Standard)</option>
-                <option value="crimson">Crimson Text (Serif)</option>
-                <option value="opendyslexic">OpenDyslexic</option>
-                <option value="jetbrains">JetBrains Mono</option>
-            </select>
-            <input type="range" id="font-size" min="14" max="28" value="18">
-            <span id="font-size-display">18px</span>
+
+<!-- ============ EDITOR ============ -->
+<div class="app" id="app">
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="#" aria-label="Wort-Versteck Startseite">
+                <span class="brand-mark" aria-hidden="true"><span></span></span>
+                <span class="brand-name">Wort-<mark>Versteck</mark></span>
+            </a>
+
+            <nav class="stepper" aria-label="Arbeitsschritte">
+                <button class="stepper-item" data-goto="1"><span class="stepper-num">1</span><span class="stepper-label">Text</span></button>
+                <span class="stepper-line" aria-hidden="true"></span>
+                <button class="stepper-item" data-goto="2"><span class="stepper-num">2</span><span class="stepper-label">Lücken</span></button>
+                <span class="stepper-line" aria-hidden="true"></span>
+                <button class="stepper-item" data-goto="3"><span class="stepper-num">3</span><span class="stepper-label">Präsentieren</span></button>
+            </nav>
+        </div>
+
+        <div class="tabbar">
+            <div class="tabbar-inner">
+                <div class="tabs" id="tabs" role="tablist" aria-label="Texte"></div>
+                <button class="tab-add" id="tab-add" title="Neuen Text anlegen">+ Neuer Text</button>
+            </div>
         </div>
     </header>
 
-    <!-- Navigation zwischen Textabschnitten -->
-    <nav class="text-sections-nav">
-        <div class="nav-content">
-            <div class="section-tabs" id="section-tabs">
-                <button class="tab-button active" data-section="0">Text 1</button>
-            </div>
-            <button class="add-section-btn" id="add-section-btn">+ Neuer Text</button>
-        </div>
-    </nav>
+    <main class="page">
 
-    <!-- Container für alle Hauptbereiche -->
-    <main class="main-container">
-        
-        <!-- Schritt 1: Texteingabe -->
-        <section class="step step-1 active" id="step-1">
-            <div class="step-content">
-                <h2>Schritt 1: Text eingeben</h2>
-                <textarea 
-                    id="text-input" 
-                    placeholder="Geben Sie hier Ihren Text ein, den Sie in einen Lückentext umwandeln möchten..."
-                    rows="12"
-                ></textarea>
-                <div class="demo-controls">
-                    <button id="load-demo" class="btn-secondary">📖 Demo-Text laden</button>
+        <!-- ---------- Schritt 1 ---------- -->
+        <section class="step" id="step-1" aria-labelledby="step-1-title">
+            <div class="step-head">
+                <div>
+                    <p class="eyebrow">Schritt 1</p>
+                    <h1 id="step-1-title">Text anlegen</h1>
+                    <p class="lede">Schreib oder füge einen Text ein – oder lass ihn dir mit einem fertigen Prompt von einer KI erstellen.</p>
                 </div>
-                <div class="step-buttons">
-                    <button id="next-to-selection" class="btn-primary" disabled>Weiter zur Wortauswahl</button>
+                <div class="segmented" role="tablist" aria-label="Eingabeart">
+                    <button class="segmented-btn active" data-mode="write" role="tab" aria-selected="true">✎ Selbst schreiben</button>
+                    <button class="segmented-btn" data-mode="ai" role="tab" aria-selected="false">✦ Mit KI erstellen</button>
                 </div>
-                <footer>
-                    <div class="impressum">
-                        <p>
-                            Entwickelt für Lernende und Lehrende |
-                            <a href="https://tinfo.space/teachers/Digitale_Tools/" target="_blank" rel="noopener">More apps and tools</a> 
-                            <a href="http://contact.tinfo.space/" id="contact-link">Kontakt</a> 
-                            <a href="https://linktr.ee/tinfo.space" target="_blank" rel="noopener">Links</a> 
-                            <a href="https://github.com/HansTydecks" target="_blank" rel="noopener">GitHub</a> 
-                            © 2025 Hans Tydecks
-                        </p>
+            </div>
+
+            <!-- Modus: selbst schreiben -->
+            <div class="mode" id="mode-write">
+                <div class="card card-editor">
+                    <input id="title-input" class="title-input" type="text" placeholder="Titel des Textes (optional)" maxlength="60" aria-label="Titel des Textes">
+                    <textarea id="text-input" class="text-input" rows="12"
+                        placeholder="Text hier eingeben oder einfügen …&#10;&#10;Tipp: Wörter in [eckigen Klammern] werden automatisch zu Lücken."></textarea>
+                    <div class="card-foot">
+                        <span class="meta" id="word-count">0 Wörter</span>
+                        <button class="btn btn-ghost btn-sm" id="load-demo">Beispieltext laden</button>
                     </div>
-                </footer>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-primary btn-lg" id="to-step-2" disabled>Weiter: Lücken wählen <span aria-hidden="true">→</span></button>
+                </div>
             </div>
-        </section>
 
-        <!-- Schritt 2: Wortauswahl & Einstellungen -->
-        <section class="step step-2" id="step-2">
-            <div class="step-content">
-                <h2>Schritt 2: Wörter auswählen & Design festlegen</h2>
-                
-                <!-- Design-Einstellungen prominent platziert -->
-                <div class="design-settings-section">
-                    <h3>📐 Design-Einstellungen für die Präsentation</h3>
-                    <div class="settings-grid">
-                        <div class="setting-card">
-                            <label for="theme-select-step2">Farbthema:</label>
-                            <select id="theme-select-step2">
-                                <option value="light">Hell</option>
-                                <option value="dark">Dunkel</option>
-                                <option value="blue">Dunkelblau</option>
-                            </select>
+            <!-- Modus: KI -->
+            <div class="mode" id="mode-ai" hidden>
+                <div class="ai-grid">
+                    <div class="card ai-card">
+                        <div class="ai-card-head">
+                            <span class="badge-num">1</span>
+                            <div>
+                                <h2>Prompt erstellen</h2>
+                                <p class="muted">Angaben ausfüllen, Prompt kopieren und in ChatGPT, Claude &amp; Co. einfügen.</p>
+                            </div>
                         </div>
-                        
-                        <div class="setting-card">
-                            <label for="font-select-step2">Schriftart:</label>
-                            <select id="font-select-step2">
-                                <option value="inter">Inter (Standard)</option>
-                                <option value="crimson">Crimson Text (Serif)</option>
-                                <option value="opendyslexic">OpenDyslexic</option>
-                                <option value="jetbrains">JetBrains Mono</option>
-                            </select>
-                        </div>
-                        
-                        <div class="setting-card">
-                            <label for="font-size-step2">Textgröße:</label>
-                            <div class="font-size-control">
-                                <input type="range" id="font-size-step2" min="16" max="32" value="20">
-                                <span id="font-size-display-step2">20px</span>
+
+                        <form class="form" id="prompt-form" autocomplete="off">
+                            <label class="field field-wide">
+                                <span>Thema <em>*</em></span>
+                                <input type="text" name="topic" placeholder="z. B. Photosynthese, Der Dreißigjährige Krieg, Bruchrechnung" required>
+                            </label>
+                            <label class="field">
+                                <span>Fach</span>
+                                <input type="text" name="subject" placeholder="z. B. Biologie">
+                            </label>
+                            <label class="field">
+                                <span>Zielgruppe</span>
+                                <select name="level">
+                                    <option>Klasse 1–2</option>
+                                    <option>Klasse 3–4</option>
+                                    <option selected>Klasse 5–6</option>
+                                    <option>Klasse 7–8</option>
+                                    <option>Klasse 9–10</option>
+                                    <option>Oberstufe</option>
+                                    <option>Berufsschule</option>
+                                    <option>Erwachsene</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Sprache</span>
+                                <select name="language">
+                                    <option selected>Deutsch</option>
+                                    <option>Deutsch in Einfacher Sprache</option>
+                                    <option>Englisch</option>
+                                    <option>Französisch</option>
+                                    <option>Spanisch</option>
+                                    <option>Italienisch</option>
+                                    <option>Latein</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Sprachniveau (GER)</span>
+                                <select name="cefr">
+                                    <option value="" selected>– nicht angeben –</option>
+                                    <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Länge pro Text</span>
+                                <select name="length">
+                                    <option value="80">kurz · ca. 80 Wörter</option>
+                                    <option value="150" selected>mittel · ca. 150 Wörter</option>
+                                    <option value="250">lang · ca. 250 Wörter</option>
+                                    <option value="400">sehr lang · ca. 400 Wörter</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Lücken pro Text</span>
+                                <input type="number" name="gaps" min="1" max="60" value="10">
+                            </label>
+                            <label class="field">
+                                <span>Art der Lücken</span>
+                                <select name="gapType">
+                                    <option value="terms" selected>Fachbegriffe</option>
+                                    <option value="nouns">Nomen</option>
+                                    <option value="verbs">Verben</option>
+                                    <option value="adjectives">Adjektive</option>
+                                    <option value="mixed">Gemischt</option>
+                                    <option value="function">Artikel &amp; Präpositionen</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Anzahl Texte</span>
+                                <input type="number" name="count" min="1" max="10" value="1">
+                            </label>
+                            <label class="field field-wide">
+                                <span>Zusätzliche Hinweise</span>
+                                <textarea name="notes" rows="2" placeholder="z. B. Bezug zum Lehrplan, Alltagsbeispiele einbauen, als Geschichte erzählen …"></textarea>
+                            </label>
+                        </form>
+
+                        <div class="prompt-box">
+                            <div class="prompt-box-head">
+                                <span>Dein Prompt</span>
+                                <span class="meta" id="prompt-hint">Bitte zuerst ein Thema eingeben</span>
+                            </div>
+                            <pre id="prompt-output" class="prompt-output" tabindex="0"></pre>
+                            <div class="prompt-actions">
+                                <button class="btn btn-primary" id="copy-prompt" disabled>Prompt kopieren</button>
+                                <a class="btn btn-ghost" id="open-chatgpt" href="#" target="_blank" rel="noopener" aria-disabled="true">In ChatGPT öffnen ↗</a>
+                                <a class="btn btn-ghost" id="open-claude" href="#" target="_blank" rel="noopener" aria-disabled="true">In Claude öffnen ↗</a>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Wortauswahl -->
-                <div class="word-selection-section">
-                    <h3>📝 Wörter zum Verstecken auswählen</h3>
-                    <p class="instruction">Klicken Sie auf die Wörter, die versteckt werden sollen:</p>
-                    <div class="text-preview" id="text-preview"></div>
-                    <div class="selected-words">
-                        <h4>Ausgewählte Wörter:</h4>
-                        <div class="words-list" id="selected-words-list"></div>
-                    </div>
-                </div>
+                    <div class="card ai-card">
+                        <div class="ai-card-head">
+                            <span class="badge-num">2</span>
+                            <div>
+                                <h2>Antwort einfügen</h2>
+                                <p class="muted">Die JSON-Antwort der KI hier hineinkopieren – fertig.</p>
+                            </div>
+                        </div>
+                        <textarea id="json-input" class="json-input" rows="12" spellcheck="false"
+                            placeholder='{"texte":[{"titel":"…","text":"Pflanzen nutzen [Sonnenlicht] …"}]}'></textarea>
+                        <div class="import-status" id="import-status" role="status" aria-live="polite"></div>
+                        <div class="import-actions">
+                            <button class="btn btn-primary" id="import-present" disabled>Importieren &amp; präsentieren ▶</button>
+                            <button class="btn btn-secondary" id="import-edit" disabled>Importieren &amp; bearbeiten</button>
+                        </div>
+                        <button class="link-btn" id="load-json-example">Beispiel-JSON einsetzen</button>
 
-                <div class="step-buttons">
-                    <button id="back-to-input" class="btn-secondary">← Zurück zum Text</button>
-                    <button id="generate-gap-text" class="btn-primary" disabled>📋 Präsentation starten</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Schritt 3: Präsentation (Clean Design) -->
-        <section class="step step-3" id="step-3">
-            <!-- Versteckter Zurück-Button (nur sichtbar bei Hover oben links) -->
-            <button id="back-to-selection-hidden" class="hidden-back-btn" title="Zurück zur Vorbereitung">←</button>
-            
-            <!-- Hauptinhalt für Präsentation -->
-            <div class="presentation-container">
-                <!-- Lückentext Display -->
-                <div class="presentation-text" id="gap-text-display"></div>
-                
-                <!-- Wörter-Sammlung -->
-                <div class="word-collection" id="word-collection">
-                    <div class="collection-header">Versteckte Wörter</div>
-                    <div class="hidden-words-list" id="hidden-words-list"></div>
-                    
-                    <!-- Text-Navigation (nur sichtbar bei mehreren Texten) -->
-                    <div class="presentation-nav" id="presentation-nav">
-                        <button id="prev-text" class="nav-btn" title="Vorheriger Text">‹</button>
-                        <span class="text-indicator" id="text-indicator">Text 1</span>
-                        <button id="next-text" class="nav-btn" title="Nächster Text">›</button>
+                        <details class="format-help">
+                            <summary>Welches Format wird erkannt?</summary>
+                            <p>Lücken stehen in eckigen Klammern direkt im Text. Mehrere Texte werden zu mehreren Tabs.</p>
+<pre>{
+  "texte": [
+    { "titel": "Photosynthese",
+      "text": "Pflanzen nutzen [Sonnenlicht] …" }
+  ]
+}</pre>
+                            <p>Auch erkannt: englische Schlüssel (<code>texts</code>, <code>title</code>), eine Liste <code>"luecken": [...]</code> statt Klammern – oder einfach reiner Text mit [Klammern].</p>
+                        </details>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- ---------- Schritt 2 ---------- -->
+        <section class="step" id="step-2" aria-labelledby="step-2-title" hidden>
+            <div class="step-head">
+                <div>
+                    <p class="eyebrow">Schritt 2</p>
+                    <h1 id="step-2-title">Lücken wählen</h1>
+                    <p class="lede">Klick auf ein Wort, um es zu verstecken. Noch ein Klick holt es zurück.</p>
+                </div>
+            </div>
+
+            <div class="select-grid">
+                <div class="card select-card">
+                    <div class="select-toolbar">
+                        <h2 class="select-title" id="select-title">Text 1</h2>
+                        <div class="select-tools">
+                            <span class="pill" id="gap-count">0 Lücken</span>
+                            <button class="btn btn-ghost btn-sm" id="clear-selection">Auswahl leeren</button>
+                        </div>
+                    </div>
+                    <div class="word-picker" id="word-picker" aria-label="Text – Wörter anklicken, um sie zu verstecken"></div>
+                </div>
+
+                <aside class="sidebar">
+                    <div class="card side-card side-cta">
+                        <button class="btn btn-primary btn-lg btn-block" id="start-presentation" disabled>Präsentation starten ▶</button>
+                        <div class="side-links">
+                            <button class="link-btn" id="back-to-1">← Text bearbeiten</button>
+                            <button class="link-btn" id="export-json" title="Alle Texte mit Lücken als JSON in die Zwischenablage">JSON kopieren</button>
+                        </div>
+                    </div>
+                    <div class="card side-card">
+                        <h3>Präsentation</h3>
+
+                        <div class="setting">
+                            <span class="setting-label">Farbschema</span>
+                            <div class="swatches" id="theme-swatches" role="radiogroup" aria-label="Farbschema"></div>
+                        </div>
+
+                        <label class="setting">
+                            <span class="setting-label">Schrift</span>
+                            <select id="font-select">
+                                <option value="atkinson">Atkinson Hyperlegible – sehr gut lesbar</option>
+                                <option value="andika">Andika – für Leseanfänger</option>
+                                <option value="serif">Source Serif – klassisch</option>
+                                <option value="opendyslexic">OpenDyslexic – bei Legasthenie</option>
+                                <option value="mono">JetBrains Mono – Festbreite</option>
+                            </select>
+                        </label>
+
+                        <div class="setting">
+                            <div class="setting-row">
+                                <span class="setting-label">Schriftgröße</span>
+                                <label class="switch-inline"><input type="checkbox" id="autofit"> automatisch</label>
+                            </div>
+                            <div class="range-row">
+                                <input type="range" id="font-size" min="18" max="96" step="2" value="40" aria-label="Schriftgröße">
+                                <output id="font-size-out">40 px</output>
+                            </div>
+                        </div>
+
+                        <div class="setting">
+                            <span class="setting-label">Lücken</span>
+                            <div class="chip-toggle" role="radiogroup" aria-label="Lückenbreite">
+                                <button data-gapstyle="word" role="radio">so lang wie das Wort</button>
+                                <button data-gapstyle="uniform" role="radio">alle gleich lang</button>
+                            </div>
+                        </div>
+
+                        <div class="setting">
+                            <label class="switch">
+                                <input type="checkbox" id="show-bank">
+                                <span class="switch-track" aria-hidden="true"></span>
+                                <span>Wortspeicher anzeigen</span>
+                            </label>
+                            <div class="chip-toggle" id="bank-order" role="radiogroup" aria-label="Reihenfolge im Wortspeicher">
+                                <button data-order="shuffle" role="radio">gemischt</button>
+                                <button data-order="alpha" role="radio">A–Z</button>
+                                <button data-order="text" role="radio">wie im Text</button>
+                            </div>
+                        </div>
+                    </div>
+
+</aside>
+            </div>
+        </section>
     </main>
 
-    <script src="script.js"></script>
+    <footer class="site-footer">
+        <p>
+            Entwickelt für Lernende und Lehrende ·
+            <a href="https://tinfo.space/teachers/Digitale_Tools/" target="_blank" rel="noopener">Mehr Apps &amp; Tools</a> ·
+            <a href="http://contact.tinfo.space/">Kontakt</a> ·
+            <a href="https://linktr.ee/tinfo.space" target="_blank" rel="noopener">Links</a> ·
+            <a href="https://github.com/HansTydecks" target="_blank" rel="noopener">GitHub</a> ·
+            © 2025 Hans Tydecks
+        </p>
+    </footer>
+</div>
+
+<!-- ============ PRÄSENTATION ============ -->
+<div class="stage" id="stage" hidden data-theme="light">
+    <div class="stage-grid" id="stage-grid">
+        <div class="stage-text-wrap" id="stage-text-wrap">
+            <h2 class="stage-title" id="stage-title"></h2>
+            <div class="stage-text" id="stage-text"></div>
+        </div>
+        <aside class="bank" id="bank" aria-label="Wortspeicher">
+            <div class="bank-head">Wortspeicher</div>
+            <div class="bank-list" id="bank-list"></div>
+        </aside>
+    </div>
+
+    <div class="stage-bar" id="stage-bar">
+        <button class="sb-btn" id="sb-exit" title="Zurück zum Bearbeiten (Esc)">← <span>Bearbeiten</span></button>
+        <span class="sb-sep"></span>
+        <div class="sb-group" id="sb-textnav">
+            <button class="sb-btn sb-icon" id="sb-prev" title="Vorheriger Text (←)">‹</button>
+            <span class="sb-label" id="sb-text-label">1 / 1</span>
+            <button class="sb-btn sb-icon" id="sb-next" title="Nächster Text (→)">›</button>
+            <span class="sb-sep"></span>
+        </div>
+        <span class="sb-progress" id="sb-progress" title="Aufgedeckte Lücken">0 / 0</span>
+        <button class="sb-btn" id="sb-reveal-next" title="Nächste Lücke aufdecken (Leertaste)">Nächste</button>
+        <button class="sb-btn" id="sb-reveal-all" title="Alle aufdecken (A)">Alle</button>
+        <button class="sb-btn" id="sb-reset" title="Alle wieder verstecken (R)">Zurücksetzen</button>
+        <span class="sb-sep"></span>
+        <button class="sb-btn" id="sb-bank" title="Wortspeicher ein/aus (W)">Wortspeicher</button>
+        <button class="sb-btn sb-icon" id="sb-fullscreen" title="Vollbild (F)">⛶</button>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
 </body>
 </html>
